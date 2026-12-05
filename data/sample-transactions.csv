@@ -1,0 +1,8 @@
+ref_id,mode,payment_date,receipt_date,amount,category,vendor,claimed_by,note
+412358760193,UPI,22/11/2026,22/11/2026,4800,Printing & Publicity,Bangalore Flex & Print Co.,Arjun Pillai,Poster bill from the volunteers group
+905512348876,UPI,2026-12-04,2026-12-04,1200,Food & Refreshments,Udupi Grand Hotel,Arjun Pillai,Snacks for the hackathon
+905512348877,UPI,2026-12-04,2026-12-04,1200,Food & Refreshments,Udupi Grand Hotel,Nisha Kulkarni,Snacks for the hackathon
+31337,UPI,2026-12-03,2026-12-03,2500,Prizes & Certificates,Trophy World,Nisha Kulkarni,Medals
+660021984411,UPI,2026-12-02,2026-12-05,900,Logistics & Transport,City Auto Stand,Arjun Pillai,Autos on day 2
+660021984499,UPI,2026-12-04,2026-12-04,3000,Miscellaneous,Stationery Hub,Kavya Reddy,Badges and lanyards
+660021984500,UPI,2026-12-04,2026-12-04,2500,Miscellaneous,Event Tape Supplies,Kavya Reddy,Barricade tape

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-Leak Budget Audit Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header: decoded title -->
+  <header class="top">
+    <div class="brand">
+      <h1 id="title" class="title" aria-label="Zero-Leak Budget Audit Radar" title="Click to replay the decode">ZERO-LEAK BUDGET AUDIT RADAR</h1>
+      <p class="clue">Decoded from the clue <span class="clue-raw" id="clueRaw">OREZ KAEL TEGDUB TIDUA RADAR</span></p>
+    </div>
+    <div class="top-side">
+      <p class="who"><span id="budgetName">College fest 2026</span><span class="sep" aria-hidden="true"></span>Team <span id="teamName">Harshit Kathuria</span></p>
+      <div class="actions">
+        <button type="button" class="btn" id="btnSample">Load sample log</button>
+        <label class="btn" for="fileCsv">Import CSV</label>
+        <input type="file" id="fileCsv" accept=".csv,text/csv" hidden>
+        <button type="button" class="btn" id="btnSettings">Budget settings</button>
+        <button type="button" class="btn btn-quiet" id="btnClear">Clear log</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live balance -->
+    <section class="kpis" aria-label="Budget summary">
+      <div class="kpi"><span class="k-label">Total budget</span><span class="k-value" id="kBudget">—</span><span class="k-sub" id="kPeriod"></span></div>
+      <div class="kpi"><span class="k-label">Approved spend</span><span class="k-value" id="kApproved">—</span><span class="k-sub" id="kApprovedN"></span></div>
+      <div class="kpi kpi-key"><span class="k-label">Remaining balance</span><span class="k-value"><mark id="kRemaining">—</mark></span><span class="k-sub" id="kRemainingPct"></span></div>
+      <div class="kpi"><span class="k-label">In the vault</span><span class="k-value" id="kVault">—</span><span class="k-sub" id="kVaultN"></span></div>
+      <div class="kpi"><span class="k-label">Leak stopped</span><span class="k-value k-bad" id="kStopped">—</span><span class="k-sub">blocked and rejected claims</span></div>
+    </section>
+
+    <section class="row row-a">
+      <!-- Category radar -->
+      <div class="panel radar-panel">
+        <div class="panel-head">
+          <h2>Category radar</h2>
+          <p class="legend"><span class="sw sw-ok"></span>Approved <span class="sw sw-try"></span>Approved plus vault claims <span class="sw sw-limit"></span>Limit</p>
+        </div>
+        <div class="radar-wrap">
+          <div class="fig"><svg id="radar" role="img" aria-label="Category budget usage"></svg></div>
+          <div class="scroll">
+            <table class="cats" id="catTable">
+              <thead><tr><th>Category</th><th class="num">Limit</th><th class="num">Approved</th><th class="num">Left</th><th>Used</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Claim entry -->
+      <div class="panel form-panel">
+        <div class="panel-head">
+          <h2 id="formTitle">Submit a claim</h2>
+          <button type="button" class="link" id="btnCancelEdit" hidden>Cancel edit</button>
+        </div>
+        <form id="claimForm" autocomplete="off" novalidate>
+          <div class="f-grid">
+            <label class="f f-wide"><span>Reference ID (UPI UTR, bank UTR or receipt no.)</span>
+              <input id="fRef" name="ref" inputmode="text" placeholder="e.g. 412358760193"></label>
+            <label class="f"><span>Payment mode</span>
+              <select id="fMode" name="mode"><option>UPI</option><option>Bank</option><option>Card</option><option>Cash</option></select></label>
+            <label class="f"><span>Amount (₹)</span>
+              <input id="fAmount" name="amount" inputmode="decimal" placeholder="e.g. 2,350.50"></label>
+            <label class="f"><span>Payment date</span>
+              <input id="fTxn" name="txnDate" type="date"></label>
+            <label class="f"><span>Date on receipt</span>
+              <input id="fBill" name="billDate" type="date"></label>
+            <label class="f f-wide"><span>Category</span>
+              <select id="fCat" name="category"></select></label>
+            <label class="f"><span>Vendor</span>
+              <input id="fVendor" name="vendor" placeholder="e.g. Sri Lakshmi Caterers"></label>
+            <label class="f"><span>Claimed by</span>
+              <input id="fBy" name="claimedBy" placeholder="Member name"></label>
+            <label class="f f-wide"><span>Note (optional)</span>
+              <input id="fNote" name="note" placeholder="What was it for?"></label>
+          </div>
+          <div class="preview" id="preview" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary" id="btnSubmit">Submit claim for audit</button>
+        </form>
+        <div class="csv-hint">
+          <h3>Load a whole transaction log</h3>
+          <p>Use Import CSV with these columns. Dates can be YYYY-MM-DD or DD/MM/YYYY.</p>
+          <code>ref_id, mode, payment_date, receipt_date, amount, category, vendor, claimed_by, note</code>
+          <p>A second log with more traps is in <strong>data/sample-transactions.csv</strong>. Import it on top of the sample to catch a receipt reused across groups.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row row-b">
+      <!-- Quarantine vault -->
+      <div class="panel vault-panel">
+        <div class="panel-head">
+          <h2>Disputed / Review vault</h2>
+          <p class="hint">Blocked claims can't be paid; fix or reject them. Review claims need a treasurer decision.</p>
+        </div>
+        <div id="vault" class="vault"></div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="panel alerts-panel">
+        <div class="panel-head"><h2>Live alerts</h2></div>
+        <ol id="alerts" class="alerts"></ol>
+      </div>
+    </section>
+
+    <!-- Ledger -->
+    <section class="panel ledger-panel">
+      <div class="panel-head ledger-head">
+        <h2>Transaction log</h2>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <input type="search" id="search" class="search" placeholder="Search ref ID, vendor, member" aria-label="Search the log">
+      </div>
+      <div class="scroll">
+        <table class="ledger" id="ledger">
+          <thead><tr><th class="num">#</th><th>Paid on</th><th>Reference ID</th><th>Vendor</th><th>Claimed by</th><th>Category</th><th class="num">Amount</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="row row-c">
+      <div class="panel rules-panel">
+        <div class="panel-head">
+          <h2>Audit rules</h2>
+          <button type="button" class="btn" id="btnSelfTest">Run self-test</button>
+        </div>
+        <ul class="rules" id="rules"></ul>
+        <div id="selftest" class="selftest" aria-live="polite"></div>
+        <p class="fp">Audit fingerprint <strong id="fingerprint">—</strong>. The same log, settings and decisions always give the same fingerprint.</p>
+      </div>
+      <div class="panel trail-panel">
+        <div class="panel-head">
+          <h2>Audit trail</h2>
+          <div class="actions">
+            <button type="button" class="btn" id="btnExport">Export report CSV</button>
+            <button type="button" class="btn" id="btnCopy">Copy report</button>
+          </div>
+        </div>
+        <ol id="trail" class="trail"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Budget settings -->
+  <dialog id="dlgSettings" class="dialog">
+    <form method="dialog" id="settingsForm">
+      <h2>Budget settings</h2>
+      <div class="f-grid">
+        <label class="f f-wide"><span>Budget name</span><input id="sName"></label>
+        <label class="f"><span>Total budget (₹)</span><input id="sTotal" inputmode="decimal"></label>
+        <label class="f"><span>Date tolerance (days)</span><input id="sTol" type="number" min="0" max="30" step="1"></label>
+        <label class="f"><span>Period starts</span><input id="sStart" type="date"></label>
+        <label class="f"><span>Period ends</span><input id="sEnd" type="date"></label>
+      </div>
+      <h3>Category limits (₹)</h3>
+      <div class="f-grid" id="sCats"></div>
+      <p class="form-error" id="sError" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="sCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sSave">Save and re-audit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog id="dlgConfirm" class="dialog dialog-small">
+    <form method="dialog">
+      <h2 id="cTitle">Clear the log?</h2>
+      <p id="cText">All claims, decisions and alerts will be removed from this browser.</p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="cNo">Cancel</button>
+        <button type="button" class="btn btn-danger" id="cYes">Clear log</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/selftest.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
